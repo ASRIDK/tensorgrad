@@ -24,6 +24,7 @@ UNARY_CASES = {
     "sigmoid": (lambda x: x.sigmoid(), False),
     "softplus": (lambda x: x.softplus(), False),
     "leaky_relu": (lambda x: (x + 0.1).leaky_relu(0.2), False),
+    "elu": (lambda x: (x + 0.1).elu(1.5), False),
     "gelu": (lambda x: x.gelu(), False),
     "relu": (lambda x: (x + 0.1).relu(), False),
     "abs": (lambda x: x.abs(), True),

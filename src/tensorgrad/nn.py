@@ -175,6 +175,16 @@ class LeakyReLU(Module):
         return x.leaky_relu(self.negative_slope)
 
 
+class ELU(Module):
+    def __init__(self, alpha: float = 1.0) -> None:
+        if alpha <= 0:
+            raise ValueError("alpha must be positive")
+        self.alpha = alpha
+
+    def forward(self, x: Tensor) -> Tensor:
+        return x.elu(self.alpha)
+
+
 class GELU(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.gelu()
