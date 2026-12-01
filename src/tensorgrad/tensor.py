@@ -279,6 +279,17 @@ class Tensor:
         out._backward = backward
         return out
 
+    def elu(self, alpha: float = 1.0) -> Tensor:
+        """x for x > 0, otherwise ``alpha * (exp(x) - 1)``."""
+        neg = alpha * np.expm1(np.minimum(self.data, 0.0))
+        out = self._make(np.where(self.data > 0, self.data, neg), (self,), "elu")
+
+        def backward() -> None:
+            self._accumulate(out.grad * np.where(self.data > 0, 1.0, neg + alpha))
+
+        out._backward = backward
+        return out
+
     def gelu(self) -> Tensor:
         """Gaussian error linear unit (tanh approximation)."""
         x = self.data
