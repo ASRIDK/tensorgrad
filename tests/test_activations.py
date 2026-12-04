@@ -30,10 +30,26 @@ def test_gelu_known_values():
     np.testing.assert_allclose(y.data, [0.0, 0.8411920, -0.1588080, 10.0], atol=1e-5)
 
 
+def test_silu_values_and_grad():
+    x = Tensor([-1.0, 0.0, 2.0], requires_grad=True)
+    y = x.silu()
+    sig = 1.0 / (1.0 + np.exp(-x.data))
+    np.testing.assert_allclose(y.data, x.data * sig)
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, sig * (1.0 + x.data * (1.0 - sig)))
+
+
+def test_silu_large_inputs_are_stable():
+    y = Tensor([-1000.0, 1000.0]).silu()
+    assert np.all(np.isfinite(y.data))
+    np.testing.assert_allclose(y.data, [0.0, 1000.0], atol=1e-12)
+
+
 def test_activation_modules():
     x = Tensor([-1.0, 2.0])
     np.testing.assert_allclose(nn.LeakyReLU(0.5)(x).data, [-0.5, 2.0])
     np.testing.assert_allclose(nn.GELU()(x).data, x.gelu().data)
+    np.testing.assert_allclose(nn.SiLU()(x).data, x.silu().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
     with pytest.raises(ValueError):
         nn.ELU(0.0)

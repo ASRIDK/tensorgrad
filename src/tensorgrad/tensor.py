@@ -328,6 +328,19 @@ class Tensor:
         out._backward = backward
         return out
 
+    def silu(self) -> Tensor:
+        """Sigmoid linear unit (swish): ``x * sigmoid(x)``."""
+        x = self.data
+        e = np.exp(-np.abs(x))
+        sig = np.where(x >= 0, 1.0 / (1.0 + e), e / (1.0 + e))
+        out = self._make(x * sig, (self,), "silu")
+
+        def backward() -> None:
+            self._accumulate(out.grad * sig * (1.0 + x * (1.0 - sig)))
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data
