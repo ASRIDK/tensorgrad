@@ -27,6 +27,7 @@ UNARY_CASES = {
     "elu": (lambda x: (x + 0.1).elu(1.5), False),
     "gelu": (lambda x: x.gelu(), False),
     "silu": (lambda x: x.silu(), False),
+    "mish": (lambda x: x.mish(), False),
     "relu": (lambda x: (x + 0.1).relu(), False),
     "abs": (lambda x: x.abs(), True),
     "sum_axis0": (lambda x: x.sum(axis=0), False),

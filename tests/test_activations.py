@@ -45,11 +45,32 @@ def test_silu_large_inputs_are_stable():
     np.testing.assert_allclose(y.data, [0.0, 1000.0], atol=1e-12)
 
 
+def test_mish_values_and_grad():
+    x = Tensor([-1.0, 0.0, 2.0], requires_grad=True)
+    y = x.mish()
+    expected = x.data * np.tanh(np.log1p(np.exp(x.data)))
+    np.testing.assert_allclose(y.data, expected)
+    y.sum().backward()
+    eps = 1e-6
+    f = lambda v: v * np.tanh(np.log1p(np.exp(v)))  # noqa: E731
+    numeric = (f(x.data + eps) - f(x.data - eps)) / (2 * eps)
+    np.testing.assert_allclose(x.grad, numeric, atol=1e-6)
+
+
+def test_mish_large_inputs_are_stable():
+    y = Tensor([-1000.0, 1000.0], requires_grad=True)
+    out = y.mish()
+    out.sum().backward()
+    assert np.all(np.isfinite(out.data)) and np.all(np.isfinite(y.grad))
+    np.testing.assert_allclose(out.data, [0.0, 1000.0], atol=1e-9)
+
+
 def test_activation_modules():
     x = Tensor([-1.0, 2.0])
     np.testing.assert_allclose(nn.LeakyReLU(0.5)(x).data, [-0.5, 2.0])
     np.testing.assert_allclose(nn.GELU()(x).data, x.gelu().data)
     np.testing.assert_allclose(nn.SiLU()(x).data, x.silu().data)
+    np.testing.assert_allclose(nn.Mish()(x).data, x.mish().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
     with pytest.raises(ValueError):
         nn.ELU(0.0)
