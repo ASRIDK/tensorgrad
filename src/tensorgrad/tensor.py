@@ -341,6 +341,20 @@ class Tensor:
         out._backward = backward
         return out
 
+    def mish(self) -> Tensor:
+        """Mish: ``x * tanh(softplus(x))``."""
+        x = self.data
+        t = np.tanh(np.logaddexp(0.0, x))
+        out = self._make(x * t, (self,), "mish")
+
+        def backward() -> None:
+            e = np.exp(-np.abs(x))
+            sig = np.where(x >= 0, 1.0 / (1.0 + e), e / (1.0 + e))
+            self._accumulate(out.grad * (t + x * (1.0 - t**2) * sig))
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data

@@ -195,6 +195,11 @@ class SiLU(Module):
         return x.silu()
 
 
+class Mish(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.mish()
+
+
 class Tanh(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.tanh()
