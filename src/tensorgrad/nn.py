@@ -185,6 +185,11 @@ class ELU(Module):
         return x.elu(self.alpha)
 
 
+class SELU(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.selu()
+
+
 class GELU(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.gelu()
