@@ -290,6 +290,18 @@ class Tensor:
         out._backward = backward
         return out
 
+    def selu(self) -> Tensor:
+        """Scaled ELU with the self-normalizing constants of Klambauer et al. (2017)."""
+        alpha, scale = 1.6732632423543772, 1.0507009873554805
+        neg = alpha * np.expm1(np.minimum(self.data, 0.0))
+        out = self._make(scale * np.where(self.data > 0, self.data, neg), (self,), "selu")
+
+        def backward() -> None:
+            self._accumulate(out.grad * scale * np.where(self.data > 0, 1.0, neg + alpha))
+
+        out._backward = backward
+        return out
+
     def gelu(self) -> Tensor:
         """Gaussian error linear unit (tanh approximation)."""
         x = self.data
