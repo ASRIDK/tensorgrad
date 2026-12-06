@@ -69,9 +69,7 @@ def test_selu_values_and_grad():
     alpha, scale = 1.6732632423543772, 1.0507009873554805
     x = Tensor([-1.0, 0.0, 2.0], requires_grad=True)
     y = x.selu()
-    np.testing.assert_allclose(
-        y.data, [scale * alpha * (np.exp(-1.0) - 1.0), 0.0, 2.0 * scale]
-    )
+    np.testing.assert_allclose(y.data, [scale * alpha * (np.exp(-1.0) - 1.0), 0.0, 2.0 * scale])
     y.sum().backward()
     np.testing.assert_allclose(x.grad, [scale * alpha * np.exp(-1.0), scale * alpha, scale])
 
