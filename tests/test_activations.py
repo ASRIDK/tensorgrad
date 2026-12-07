@@ -87,6 +87,26 @@ def test_selu_large_negative_is_stable():
     np.testing.assert_allclose(y.data, [-alpha * scale, 1000.0 * scale])
 
 
+def test_softsign_values_and_grad():
+    x = Tensor([-3.0, 0.0, 1.0], requires_grad=True)
+    y = x.softsign()
+    np.testing.assert_allclose(y.data, [-0.75, 0.0, 0.5])
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, [1 / 16, 1.0, 1 / 4])
+
+
+def test_softsign_matches_numerical_gradient():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-2.0, -0.3, 0.4, 1.7], requires_grad=True)
+    assert gradcheck(lambda t: t.softsign().sum(), [x])
+
+
+def test_softsign_is_bounded_for_huge_inputs():
+    y = Tensor([-1e12, 1e12]).softsign()
+    np.testing.assert_allclose(y.data, [-1.0, 1.0], atol=1e-9)
+
+
 def test_activation_modules():
     x = Tensor([-1.0, 2.0])
     np.testing.assert_allclose(nn.LeakyReLU(0.5)(x).data, [-0.5, 2.0])
@@ -94,6 +114,7 @@ def test_activation_modules():
     np.testing.assert_allclose(nn.SiLU()(x).data, x.silu().data)
     np.testing.assert_allclose(nn.Mish()(x).data, x.mish().data)
     np.testing.assert_allclose(nn.SELU()(x).data, x.selu().data)
+    np.testing.assert_allclose(nn.Softsign()(x).data, x.softsign().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
     with pytest.raises(ValueError):
         nn.ELU(0.0)

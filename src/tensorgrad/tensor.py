@@ -367,6 +367,18 @@ class Tensor:
         out._backward = backward
         return out
 
+    def softsign(self) -> Tensor:
+        """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
+        x = self.data
+        denom = 1.0 + np.abs(x)
+        out = self._make(x / denom, (self,), "softsign")
+
+        def backward() -> None:
+            self._accumulate(out.grad / denom**2)
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data

@@ -36,7 +36,7 @@ through the trained network — the same idea behind differential machine learni
   iterative topological sort (no recursion-depth limits), gradient accumulation and `no_grad()`.
 - **NumPy broadcasting** — gradients are automatically reduced back to each operand's shape.
 - **Operators** — arithmetic, `matmul` (including batched), `sum`/`mean`/`max`, a numerically
-  stable `logsumexp`, `exp`, `log`, `sqrt`, `abs`, `relu`, `tanh`, stable `sigmoid`, `softplus`, `silu`, `selu` and `mish`,
+  stable `logsumexp`, `exp`, `log`, `sqrt`, `abs`, `relu`, `tanh`, stable `sigmoid`, `softplus`, `softsign`, `silu`, `selu` and `mish`,
   `reshape`, `transpose` and fancy indexing.
 - **Neural networks** — `Module` with recursive parameter discovery, `train()`/`eval()`,
   `state_dict()`; `Linear` (He or Xavier initialization), `Sequential`, `LayerNorm`, activations and `Dropout`.

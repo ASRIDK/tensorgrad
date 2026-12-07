@@ -215,6 +215,11 @@ class Sigmoid(Module):
         return x.sigmoid()
 
 
+class Softsign(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.softsign()
+
+
 class Softplus(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softplus()
