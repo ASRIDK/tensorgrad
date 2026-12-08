@@ -367,6 +367,18 @@ class Tensor:
         out._backward = backward
         return out
 
+    def hardswish(self) -> Tensor:
+        """Piecewise-linear swish: ``x * relu6(x + 3) / 6``."""
+        x = self.data
+        out = self._make(x * np.clip(x + 3.0, 0.0, 6.0) / 6.0, (self,), "hardswish")
+
+        def backward() -> None:
+            grad = np.where(x <= -3.0, 0.0, np.where(x >= 3.0, 1.0, (2.0 * x + 3.0) / 6.0))
+            self._accumulate(out.grad * grad)
+
+        out._backward = backward
+        return out
+
     def softsign(self) -> Tensor:
         """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
         x = self.data
