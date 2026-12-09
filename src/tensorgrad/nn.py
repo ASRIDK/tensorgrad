@@ -220,6 +220,11 @@ class Hardswish(Module):
         return x.hardswish()
 
 
+class Hardsigmoid(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.hardsigmoid()
+
+
 class Softsign(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softsign()

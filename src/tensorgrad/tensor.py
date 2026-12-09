@@ -379,6 +379,17 @@ class Tensor:
         out._backward = backward
         return out
 
+    def hardsigmoid(self) -> Tensor:
+        """Piecewise-linear sigmoid: ``relu6(x + 3) / 6``."""
+        x = self.data
+        out = self._make(np.clip(x + 3.0, 0.0, 6.0) / 6.0, (self,), "hardsigmoid")
+
+        def backward() -> None:
+            self._accumulate(out.grad * np.where((x > -3.0) & (x < 3.0), 1.0 / 6.0, 0.0))
+
+        out._backward = backward
+        return out
+
     def softsign(self) -> Tensor:
         """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
         x = self.data

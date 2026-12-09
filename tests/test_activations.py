@@ -122,6 +122,21 @@ def test_hardswish_matches_numerical_gradient():
     assert gradcheck(lambda t: t.hardswish().sum(), [x])
 
 
+def test_hardsigmoid_values_and_grad():
+    x = Tensor([-4.0, -3.0, 0.0, 1.5, 3.0, 5.0], requires_grad=True)
+    y = x.hardsigmoid()
+    np.testing.assert_allclose(y.data, [0.0, 0.0, 0.5, 0.75, 1.0, 1.0])
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, [0.0, 0.0, 1 / 6, 1 / 6, 0.0, 0.0])
+
+
+def test_hardsigmoid_matches_numerical_gradient():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-5.0, -2.2, -0.4, 0.7, 2.6, 4.1], requires_grad=True)
+    assert gradcheck(lambda t: t.hardsigmoid().sum(), [x])
+
+
 def test_activation_modules():
     x = Tensor([-1.0, 2.0])
     np.testing.assert_allclose(nn.LeakyReLU(0.5)(x).data, [-0.5, 2.0])
@@ -131,6 +146,7 @@ def test_activation_modules():
     np.testing.assert_allclose(nn.SELU()(x).data, x.selu().data)
     np.testing.assert_allclose(nn.Softsign()(x).data, x.softsign().data)
     np.testing.assert_allclose(nn.Hardswish()(x).data, x.hardswish().data)
+    np.testing.assert_allclose(nn.Hardsigmoid()(x).data, x.hardsigmoid().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
     with pytest.raises(ValueError):
         nn.ELU(0.0)
