@@ -87,6 +87,21 @@ def test_selu_large_negative_is_stable():
     np.testing.assert_allclose(y.data, [-alpha * scale, 1000.0 * scale])
 
 
+def test_relu6_values_and_grad():
+    x = Tensor([-1.0, 0.0, 2.5, 6.0, 9.0], requires_grad=True)
+    y = x.relu6()
+    np.testing.assert_allclose(y.data, [0.0, 0.0, 2.5, 6.0, 6.0])
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, [0.0, 0.0, 1.0, 0.0, 0.0])
+
+
+def test_relu6_matches_numerical_gradient():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-2.0, 0.4, 3.3, 5.2, 7.5], requires_grad=True)
+    assert gradcheck(lambda t: t.relu6().sum(), [x])
+
+
 def test_softsign_values_and_grad():
     x = Tensor([-3.0, 0.0, 1.0], requires_grad=True)
     y = x.softsign()
@@ -144,6 +159,7 @@ def test_activation_modules():
     np.testing.assert_allclose(nn.SiLU()(x).data, x.silu().data)
     np.testing.assert_allclose(nn.Mish()(x).data, x.mish().data)
     np.testing.assert_allclose(nn.SELU()(x).data, x.selu().data)
+    np.testing.assert_allclose(nn.ReLU6()(x).data, x.relu6().data)
     np.testing.assert_allclose(nn.Softsign()(x).data, x.softsign().data)
     np.testing.assert_allclose(nn.Hardswish()(x).data, x.hardswish().data)
     np.testing.assert_allclose(nn.Hardsigmoid()(x).data, x.hardsigmoid().data)

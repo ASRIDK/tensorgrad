@@ -390,6 +390,17 @@ class Tensor:
         out._backward = backward
         return out
 
+    def relu6(self) -> Tensor:
+        """``min(max(x, 0), 6)``; the gradient is 1 strictly inside ``(0, 6)``, else 0."""
+        x = self.data
+        out = self._make(np.clip(x, 0.0, 6.0), (self,), "relu6")
+
+        def backward() -> None:
+            self._accumulate(out.grad * ((x > 0.0) & (x < 6.0)))
+
+        out._backward = backward
+        return out
+
     def softsign(self) -> Tensor:
         """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
         x = self.data
