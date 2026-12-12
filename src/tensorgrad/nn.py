@@ -225,6 +225,11 @@ class Hardsigmoid(Module):
         return x.hardsigmoid()
 
 
+class ReLU6(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.relu6()
+
+
 class Softsign(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softsign()
