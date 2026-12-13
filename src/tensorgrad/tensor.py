@@ -401,6 +401,19 @@ class Tensor:
         out._backward = backward
         return out
 
+    def hardtanh(self, min_val: float = -1.0, max_val: float = 1.0) -> Tensor:
+        """Clamps to ``[min_val, max_val]``; the gradient is 1 strictly inside it, else 0."""
+        if min_val >= max_val:
+            raise ValueError("min_val must be smaller than max_val")
+        x = self.data
+        out = self._make(np.clip(x, min_val, max_val), (self,), "hardtanh")
+
+        def backward() -> None:
+            self._accumulate(out.grad * ((x > min_val) & (x < max_val)))
+
+        out._backward = backward
+        return out
+
     def softsign(self) -> Tensor:
         """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
         x = self.data
