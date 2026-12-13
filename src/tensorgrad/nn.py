@@ -230,6 +230,18 @@ class ReLU6(Module):
         return x.relu6()
 
 
+class Hardtanh(Module):
+    def __init__(self, min_val: float = -1.0, max_val: float = 1.0) -> None:
+        super().__init__()
+        if min_val >= max_val:
+            raise ValueError("min_val must be smaller than max_val")
+        self.min_val = min_val
+        self.max_val = max_val
+
+    def forward(self, x: Tensor) -> Tensor:
+        return x.hardtanh(self.min_val, self.max_val)
+
+
 class Softsign(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softsign()
