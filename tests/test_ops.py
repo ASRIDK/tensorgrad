@@ -95,3 +95,29 @@ def test_gradcheck_detects_wrong_gradients():
 
     with pytest.raises(AssertionError):
         gradcheck(wrong, [x])
+
+
+def test_clip_values_and_grad():
+    x = Tensor([-2.0, -1.0, 0.5, 1.0, 3.0], requires_grad=True)
+    y = x.clip(-1.0, 1.0)
+    np.testing.assert_allclose(y.data, [-1.0, -1.0, 0.5, 1.0, 1.0])
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, [0.0, 1.0, 1.0, 1.0, 0.0])
+
+
+def test_clip_one_sided_and_gradcheck():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-2.5, -0.3, 0.7, 1.9], requires_grad=True)
+    np.testing.assert_allclose(x.clip(min=0.0).data, [0.0, 0.0, 0.7, 1.9])
+    np.testing.assert_allclose(x.clip(max=0.5).data, [-2.5, -0.3, 0.5, 0.5])
+    assert gradcheck(lambda t: t.clip(-1.0, 1.5).sum(), [x])
+
+
+def test_clip_rejects_bad_bounds():
+    import pytest
+
+    with pytest.raises(ValueError):
+        Tensor([1.0]).clip()
+    with pytest.raises(ValueError):
+        Tensor([1.0]).clip(2.0, 1.0)
