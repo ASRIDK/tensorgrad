@@ -121,4 +121,3 @@ def test_clip_rejects_bad_bounds():
         Tensor([1.0]).clip()
     with pytest.raises(ValueError):
         Tensor([1.0]).clip(2.0, 1.0)
-
