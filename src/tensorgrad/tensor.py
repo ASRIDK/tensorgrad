@@ -414,6 +414,30 @@ class Tensor:
         out._backward = backward
         return out
 
+    def clip(self, min: float | None = None, max: float | None = None) -> Tensor:
+        """Clamps to ``[min, max]`` (either bound may be ``None``).
+
+        The gradient is 1 where the input lies within the bounds (inclusive,
+        as in PyTorch) and 0 where it was clipped.
+        """
+        if min is None and max is None:
+            raise ValueError("at least one of min or max must be given")
+        if min is not None and max is not None and min > max:
+            raise ValueError("min must not be larger than max")
+        x = self.data
+        out = self._make(np.clip(x, min, max), (self,), "clip")
+
+        def backward() -> None:
+            keep = np.ones(x.shape, dtype=bool)
+            if min is not None:
+                keep &= x >= min
+            if max is not None:
+                keep &= x <= max
+            self._accumulate(out.grad * keep)
+
+        out._backward = backward
+        return out
+
     def softsign(self) -> Tensor:
         """``x / (1 + |x|)``, a smooth bounded alternative to tanh."""
         x = self.data
