@@ -121,3 +121,29 @@ def test_clip_rejects_bad_bounds():
         Tensor([1.0]).clip()
     with pytest.raises(ValueError):
         Tensor([1.0]).clip(2.0, 1.0)
+
+
+def test_var_and_std_match_numpy():
+    data = rng.standard_normal((3, 4))
+    x = Tensor(data)
+    np.testing.assert_allclose(x.var().data, data.var())
+    np.testing.assert_allclose(x.var(axis=0).data, data.var(axis=0))
+    np.testing.assert_allclose(x.var(axis=1, keepdims=True).data, data.var(axis=1, keepdims=True))
+    np.testing.assert_allclose(x.var(axis=1, ddof=1).data, data.var(axis=1, ddof=1))
+    np.testing.assert_allclose(x.std(axis=(0, 1)).data, data.std())
+    np.testing.assert_allclose(x.std(axis=0, ddof=1).data, data.std(axis=0, ddof=1))
+    assert x.var(axis=1, keepdims=True).shape == (3, 1)
+
+
+def test_var_and_std_gradcheck():
+    x = param(3, 4)
+    assert gradcheck(lambda t: t.var(axis=1).sum(), [x])
+    assert gradcheck(lambda t: t.var(ddof=1), [x])
+    assert gradcheck(lambda t: t.std(axis=0).sum(), [x])
+
+
+def test_var_rejects_ddof_without_degrees_of_freedom():
+    with pytest.raises(ValueError):
+        Tensor([1.0]).var(ddof=1)
+    with pytest.raises(ValueError):
+        Tensor([[1.0, 2.0]]).var(axis=0, ddof=1)
