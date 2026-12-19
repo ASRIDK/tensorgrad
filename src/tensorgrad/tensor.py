@@ -195,6 +195,29 @@ class Tensor:
         count = int(np.prod([self.shape[a] for a in axes]))
         return self.sum(axis=axis, keepdims=keepdims) / count
 
+    def var(
+        self,
+        axis: int | tuple[int, ...] | None = None,
+        keepdims: bool = False,
+        ddof: int = 0,
+    ) -> Tensor:
+        """Variance over ``axis`` (population variance by default, like NumPy)."""
+        axes = range(self.ndim) if axis is None else np.atleast_1d(axis)
+        count = int(np.prod([self.shape[a] for a in axes]))
+        if count - ddof <= 0:
+            raise ValueError(f"ddof={ddof} leaves no degrees of freedom for {count} elements")
+        centered = self - self.mean(axis=axis, keepdims=True)
+        return (centered * centered).sum(axis=axis, keepdims=keepdims) / (count - ddof)
+
+    def std(
+        self,
+        axis: int | tuple[int, ...] | None = None,
+        keepdims: bool = False,
+        ddof: int = 0,
+    ) -> Tensor:
+        """Standard deviation over ``axis``; the gradient is infinite where it is exactly zero."""
+        return self.var(axis=axis, keepdims=keepdims, ddof=ddof).sqrt()
+
     def max(self, axis: int | None = None, keepdims: bool = False) -> Tensor:
         value = self.data.max(axis=axis, keepdims=True)
         out = self._make(value if keepdims else value.squeeze(axis=axis), (self,), "max")
