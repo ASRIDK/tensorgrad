@@ -234,6 +234,10 @@ class Tensor:
         out._backward = backward
         return out
 
+    def min(self, axis: int | None = None, keepdims: bool = False) -> Tensor:
+        """Minimum along `axis`; the gradient is split evenly between tied minima."""
+        return -((-self).max(axis=axis, keepdims=keepdims))
+
     def logsumexp(self, axis: int = -1, keepdims: bool = False) -> Tensor:
         """Numerically stable log(sum(exp(x))) along `axis`."""
         shift = self.data.max(axis=axis, keepdims=True)

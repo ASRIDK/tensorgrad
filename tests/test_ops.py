@@ -35,6 +35,7 @@ UNARY_CASES = {
     "mean": (lambda x: x.mean(), False),
     "mean_axis": (lambda x: x.mean(axis=1), False),
     "max_axis": (lambda x: x.max(axis=1), False),
+    "min_axis": (lambda x: x.min(axis=1), False),
     "logsumexp": (lambda x: x.logsumexp(axis=1), False),
     "reshape": (lambda x: x.reshape(4, 3) * Tensor(np.arange(12.0).reshape(4, 3)), False),
     "transpose": (lambda x: x.T * Tensor(np.arange(12.0).reshape(4, 3)), False),
@@ -77,6 +78,16 @@ def test_max_splits_gradient_between_ties():
     x = Tensor(np.array([[1.0, 3.0, 3.0]]), requires_grad=True)
     x.max(axis=1).sum().backward()
     np.testing.assert_allclose(x.grad, [[0.0, 0.5, 0.5]])
+
+
+def test_min_matches_numpy_and_splits_gradient_between_ties():
+    data = np.array([[2.0, 1.0, 1.0], [4.0, 5.0, 6.0]])
+    x = Tensor(data, requires_grad=True)
+    np.testing.assert_allclose(x.min(axis=1).data, data.min(axis=1))
+    np.testing.assert_allclose(x.min(axis=0, keepdims=True).data, data.min(axis=0, keepdims=True))
+    assert x.min().item() == 1.0
+    x.min(axis=1).sum().backward()
+    np.testing.assert_allclose(x.grad, [[0.0, 0.5, 0.5], [1.0, 0.0, 0.0]])
 
 
 def test_matmul_rejects_vectors():
