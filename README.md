@@ -35,7 +35,7 @@ through the trained network — the same idea behind differential machine learni
 - **Autograd engine** — dynamic computation graphs, reverse-mode differentiation with an
   iterative topological sort (no recursion-depth limits), gradient accumulation and `no_grad()`.
 - **NumPy broadcasting** — gradients are automatically reduced back to each operand's shape.
-- **Operators** — arithmetic, `matmul` (including batched), `sum`/`mean`/`max`, a numerically
+- **Operators** — arithmetic, `matmul` (including batched), `sum`/`mean`/`max`/`min`, a numerically
   stable `logsumexp`, `exp`, `log`, `sqrt`, `abs`, `var`, `std`, `relu`, `tanh`, stable `sigmoid`, `softplus`, `softsign`, `hardswish`, `hardsigmoid`, `relu6`, `hardtanh`, `clip`, `silu`, `selu` and `mish`,
   `reshape`, `transpose` and fancy indexing.
 - **Neural networks** — `Module` with recursive parameter discovery, `train()`/`eval()`,
