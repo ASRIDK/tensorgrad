@@ -147,6 +147,26 @@ def test_softsign_is_bounded_for_huge_inputs():
     np.testing.assert_allclose(y.data, [-1.0, 1.0], atol=1e-9)
 
 
+def test_tanhshrink_values_and_grad():
+    x = Tensor([-2.0, 0.0, 1.5], requires_grad=True)
+    y = x.tanhshrink()
+    np.testing.assert_allclose(y.data, x.data - np.tanh(x.data))
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, np.tanh(x.data) ** 2)
+
+
+def test_tanhshrink_matches_numerical_gradient():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-2.0, -0.3, 0.4, 1.7], requires_grad=True)
+    assert gradcheck(lambda t: t.tanhshrink().sum(), [x])
+
+
+def test_tanhshrink_is_linear_for_large_inputs():
+    y = Tensor([-1e3, 1e3]).tanhshrink()
+    np.testing.assert_allclose(y.data, [-999.0, 999.0])
+
+
 def test_hardswish_values_and_grad():
     x = Tensor([-4.0, -3.0, 0.0, 1.5, 3.0, 5.0], requires_grad=True)
     y = x.hardswish()
@@ -187,6 +207,7 @@ def test_activation_modules():
     np.testing.assert_allclose(nn.ReLU6()(x).data, x.relu6().data)
     np.testing.assert_allclose(nn.Hardtanh(-0.5, 0.5)(x).data, x.hardtanh(-0.5, 0.5).data)
     np.testing.assert_allclose(nn.Softsign()(x).data, x.softsign().data)
+    np.testing.assert_allclose(nn.Tanhshrink()(x).data, x.tanhshrink().data)
     np.testing.assert_allclose(nn.Hardswish()(x).data, x.hardswish().data)
     np.testing.assert_allclose(nn.Hardsigmoid()(x).data, x.hardsigmoid().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
