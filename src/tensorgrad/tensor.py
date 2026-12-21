@@ -477,6 +477,18 @@ class Tensor:
         out._backward = backward
         return out
 
+    def tanhshrink(self) -> Tensor:
+        """``x - tanh(x)``: zero at the origin and asymptotically linear."""
+        x = self.data
+        t = np.tanh(x)
+        out = self._make(x - t, (self,), "tanhshrink")
+
+        def backward() -> None:
+            self._accumulate(out.grad * t * t)
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data

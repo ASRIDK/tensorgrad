@@ -247,6 +247,11 @@ class Softsign(Module):
         return x.softsign()
 
 
+class Tanhshrink(Module):
+    def forward(self, x: Tensor) -> Tensor:
+        return x.tanhshrink()
+
+
 class Softplus(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softplus()
