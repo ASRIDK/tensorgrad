@@ -489,6 +489,19 @@ class Tensor:
         out._backward = backward
         return out
 
+    def softshrink(self, lambd: float = 0.5) -> Tensor:
+        """Soft thresholding: zero inside ``[-lambd, lambd]``, shrunk by ``lambd`` outside."""
+        if lambd < 0:
+            raise ValueError("lambd must be non-negative")
+        x = self.data
+        out = self._make(np.sign(x) * np.maximum(np.abs(x) - lambd, 0.0), (self,), "softshrink")
+
+        def backward() -> None:
+            self._accumulate(out.grad * (np.abs(x) > lambd))
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data
