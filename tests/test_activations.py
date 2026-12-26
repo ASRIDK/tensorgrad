@@ -187,6 +187,27 @@ def test_softshrink_rejects_negative_lambda():
         Tensor([1.0]).softshrink(-0.1)
 
 
+def test_hardshrink_values_and_grad():
+    x = Tensor([-2.0, -0.5, 0.0, 0.3, 1.5], requires_grad=True)
+    y = x.hardshrink(0.5)
+    # values on the threshold are zeroed, values beyond it pass through unchanged
+    np.testing.assert_allclose(y.data, [-2.0, 0.0, 0.0, 0.0, 1.5])
+    y.sum().backward()
+    np.testing.assert_allclose(x.grad, [1.0, 0.0, 0.0, 0.0, 1.0])
+
+
+def test_hardshrink_matches_numerical_gradient():
+    from tensorgrad.gradcheck import gradcheck
+
+    x = Tensor([-2.0, -0.8, 0.2, 1.7], requires_grad=True)
+    assert gradcheck(lambda t: (t.hardshrink(0.5) ** 2).sum(), [x])
+
+
+def test_hardshrink_rejects_negative_lambda():
+    with pytest.raises(ValueError):
+        Tensor([1.0]).hardshrink(-0.1)
+
+
 def test_hardswish_values_and_grad():
     x = Tensor([-4.0, -3.0, 0.0, 1.5, 3.0, 5.0], requires_grad=True)
     y = x.hardswish()
@@ -229,6 +250,7 @@ def test_activation_modules():
     np.testing.assert_allclose(nn.Softsign()(x).data, x.softsign().data)
     np.testing.assert_allclose(nn.Tanhshrink()(x).data, x.tanhshrink().data)
     np.testing.assert_allclose(nn.Softshrink(0.3)(x).data, x.softshrink(0.3).data)
+    np.testing.assert_allclose(nn.Hardshrink(0.3)(x).data, x.hardshrink(0.3).data)
     np.testing.assert_allclose(nn.Hardswish()(x).data, x.hardswish().data)
     np.testing.assert_allclose(nn.Hardsigmoid()(x).data, x.hardsigmoid().data)
     np.testing.assert_allclose(nn.ELU(0.5)(x).data, x.elu(0.5).data)
