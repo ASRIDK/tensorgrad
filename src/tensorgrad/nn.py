@@ -261,6 +261,15 @@ class Softshrink(Module):
         return x.softshrink(self.lambd)
 
 
+class Hardshrink(Module):
+    def __init__(self, lambd: float = 0.5) -> None:
+        super().__init__()
+        self.lambd = lambd
+
+    def forward(self, x: Tensor) -> Tensor:
+        return x.hardshrink(self.lambd)
+
+
 class Softplus(Module):
     def forward(self, x: Tensor) -> Tensor:
         return x.softplus()

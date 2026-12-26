@@ -502,6 +502,20 @@ class Tensor:
         out._backward = backward
         return out
 
+    def hardshrink(self, lambd: float = 0.5) -> Tensor:
+        """Hard thresholding: ``x`` where ``|x| > lambd``, otherwise zero."""
+        if lambd < 0:
+            raise ValueError("lambd must be non-negative")
+        x = self.data
+        keep = np.abs(x) > lambd
+        out = self._make(np.where(keep, x, 0.0), (self,), "hardshrink")
+
+        def backward() -> None:
+            self._accumulate(out.grad * keep)
+
+        out._backward = backward
+        return out
+
     def softplus(self) -> Tensor:
         """log(1 + e^x), computed without overflow."""
         x = self.data
